@@ -158,7 +158,7 @@ Both the [original statement notes](lean/Statement.lean#L29-L121) and the [upstr
 
 ## Open questions
 
-- **How large a reference size?** The argument reaches $(\log n)^{3/4}$ (see [Scope](#scope-and-interpretation)). The random model suggests that the property holds against $(\log n)^{1-\varepsilon}$ for every $\varepsilon>0$ and fails against $\log n$. Whether the method reaches $(\log n)^{1-\varepsilon}$ has not been checked.
+- **How large a reference size?** Can we formalize a strengthening to $(\log n)^{3/4}$ along the lines suggested in [Scope](#scope-and-interpretation)? The random model suggests that the property holds against $(\log n)^{1-\varepsilon}$ for every $\varepsilon>0$ and fails against $\log n$. Whether the method reaches $(\log n)^{1-\varepsilon}$ has not been checked.
 - **Quantitative bounds.** [EPS97] Theorem 1 gives a value $n$ with more than $c(\log n)^{1/2}/\log\log n$ solutions of $m+\omega(m)=n$. Our argument gives some $t$ with unboundedly many solutions of $n+\tau(n)=t$, but at an astronomically slow rate. Is there a $t$ with at least $(\log t)^{\delta}$ solutions, for some $\delta>0$?
 - **Other functions.** Erdős expected the property to fail for $\varphi$ and $\sigma$, which do not grow slowly, so [Er97]'s framework does not apply to them as stated. Natural tests in reading 1 are $\Omega$, the generalized divisor functions $\tau_k$, and the number of representations as a sum of two squares.
 
