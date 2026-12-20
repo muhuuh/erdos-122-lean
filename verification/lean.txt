@@ -1,0 +1,12 @@
+Erdős 122, 20 December 2026
+Standalone check using verify.py, Python 3.13, Windows, cached Mathlib
+Input tree 761daacc5d38b0a22ba52ee6f5fc0a3af6a7ea0e
+Statement.lean SHA-256 ac9f70550d6889bf5c426649dc9aa56ec8d3c2cdb8d3a15430f18bf2add0f253
+Proof.lean SHA-256 11cc3dac0a4248264591d777d9e0a3780bd212520364ecee66dc0e6f5f89d036
+
+Lean (version 4.33.1, x86_64-w64-windows-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Mathlib 0df444a360eaa60ab8c11dca51a86af692955474
+Compiled the target in a fresh directory.
+OMA.solution matches the target for both functions.
+Axioms: Classical.choice, Quot.sound, propext
+Elapsed seconds: 434

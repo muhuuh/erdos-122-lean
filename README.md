@@ -1,28 +1,72 @@
-# Erdős's claimed τ case of Problem 122: the values n + τ(n) cluster in short intervals
+# Erdős Problem 122 · How divisor counts make numbers cluster
 
-In 1997 Erdős wrote that he, Pomerance, and Sárközy could prove a clustering property of the values $n+\omega(n)$ and $n+\tau(n)$, where $\omega(n)$ counts the distinct prime factors of $n$ and $\tau(n)$ counts its divisors. At infinitely many places, some interval whose width grows faster than the typical size of the function holds many more of these values than its width. The $\omega$ case follows from a theorem the three authors published the same year. For the $\tau$ case we found no published proof. This folder gives the first proof we know of for the $\tau$ case, and a complete Lean proof of both claimed cases. The proof is one 8,575-line Lean 4 file built on Mathlib. AI agents (Claude) wrote it, and the Lean kernel checked it using only the standard axioms. It settles the two cases that Erdős reported, in one precise reading. It does not settle Erdős Problem 122 as the erdosproblems.com catalog phrases it, which asks *which* functions have a related property (see [Scope](#scope-erdős-problem-122-and-its-readings)). **No human specialist has reviewed the $\tau$ proof yet.**
+Start at **300** and add the number of its divisors. You reach **318**. Start at 306, 310 or 314 and follow the same rule. You land on 318 every time. Now count distinct prime factors instead. Three other starting numbers reach the very same spot.
 
-[One-pager for a general audience](ONE_PAGER.md) · [Reproduce the Lean check](VERIFY.md) · [Problem page](https://www.erdosproblems.com/122) · [Left to Solve page](https://lefttosolve.com/p/erdos-122) · [Merged proof](https://github.com/lefttosolve2/open-math-agents/pull/257151)
+How crowded can an interval get? **For either rule, the number of inputs landing in a suitable interval can exceed its width by any factor you choose.** This remains true arbitrarily far along the number line, even when we require the interval to be wide compared with the scale of the step.
 
-## Facts
+[Original files · 12 December 2026](https://github.com/muhuuh/open_math_solved/tree/0fadd14a3a9bfb0bd0f910fee4928d5f2e30321a/results/erdos-122-clusters-of-n-plus-tau-n) · [Illustrated guide](ONE_PAGER.md) · [Mathematical proof](PROOF.md) · [Verify in Lean](VERIFY.md) · [History and credit](HISTORY.md)
 
-| | |
+[![Four teal steps add divisor counts to 300, 306, 310 and 314. Three amber steps add distinct prime counts to 315, 316 and 317. All seven end at 318.](figures/seven-ways.gif)](ONE_PAGER.md)
+
+[Still image and arithmetic](ONE_PAGER.md#seven-ways-to-reach-318) · [Recreate the animation](figures/draw.py)
+
+**Scope.** We prove two historical cases associated with [Problem 122](https://www.erdosproblems.com/122) under a precise interpretation of [Erdős’s 1997 report](https://web.archive.org/web/20231014012811id_/https://www.thebookshelf.auckland.ac.nz/docs/NZJMaths/nzjmaths026/nzjmaths026-02-001.pdf#page=1). The broader question asks which functions work for *every* width satisfying a different condition. It remains separate.
+
+| Where to start | On this page |
 |---|---|
-| Tag | $\tau$ half: [**A · New result**](../../README.md#what-kind-of-result-is-it). We found no earlier proof, and no human specialist has reviewed it yet. $\omega$ half: a formalization of known mathematics. It follows from [EPS97] Theorem 1, and the Lean proof uses a simplified form of their argument. |
-| Dates | Proof completed and filed on 11 December 2026. Merged upstream on 12 December 2026, 00:34 UTC ([PR #257151](https://github.com/lefttosolve2/open-math-agents/pull/257151), merge commit `0d8aa42`). |
-| Size | One file, 8,575 lines, 398,549 bytes. About 4,970 lines are merged kits by other contributors, copied with credit ([Layout](#layout-of-prooflean)). |
-| Build | 243 s for the upstream checker on a laptop with the Mathlib cache (Lean 4.33.1). Passed the upstream CI check. |
-| Axioms | `propext`, `Classical.choice`, `Quot.sound` |
-| SHA-256 of `Proof.lean` | `11cc3dac0a4248264591d777d9e0a3780bd212520364ecee66dc0e6f5f89d036` ([details](VERIFY.md)) |
+| A first encounter | [Counting inputs](#why-count-the-inputs) · [From one example to a theorem](#what-can-grow-without-limit) |
+| The divisor case | [How to control the exact step](#part-i-the-divisor-count) · [Detailed τ argument](#divisor-case) |
+| The distinct prime case | [A shorter construction](#part-ii-the-distinct-prime-count) · [Detailed ω argument](#prime-factor-case) |
+| The mathematics | [Precise statement](#statement) · [Prior work](#what-the-proofs-add) · [Which question is answered?](#scope-and-interpretation) |
+| Verification | [What Lean checked](#what-lean-checked) · [Proof map](#proof-map) · [Sources and credits](#sources-and-credits) |
 
-**What is checked where**
+## Why count the inputs?
 
-| Status | Claims |
-|---|---|
-| Checked by Lean | Only the final theorem `OMA.solution`, which has the type of the Left to Solve statement: the clustering property for $\omega$ measured against $\log\log n$, and for $\tau$ measured against $(\log n)^{\log 2}$ |
-| Argued on paper, not checked by Lean | The prose descriptions of the proof below; the stronger reference size $(\log n)^{3/4}$ for $\tau$ ([Scope](#scope-erdős-problem-122-and-its-readings)); the [consequence](#consequences) for $n+\tau(n)=t$ |
-| Not checked by Lean | That the Lean statement is the right reading of Erdős's 1997 sentence. The statement's author explains the choices in the file, and we summarize them under [Scope](#scope-erdős-problem-122-and-its-readings). The statements about the literature and about novelty. |
-| Not yet done | A human specialist's review of the $\tau$ argument and of the claim that it is new. A direct reading of [Er97] and [Er97e] (we rely on quotations, see [Prior work](#prior-and-related-work)), and a question to Carl Pomerance, the surviving author of the claim. |
+For each positive integer $n$, take one step to the right by $f(n)$. We count **how many different starting numbers** end inside an interval. Several can land on the same integer. Each counts once.
+
+For example, $300=2^2\cdot3\cdot5^2$. A divisor can contain zero, one or two factors of 2, zero or one factor of 3, and zero, one or two factors of 5. That gives $3\cdot2\cdot3=18$ choices. Write $\tau(300)=18$. The other rule counts only the three distinct primes, so $\omega(300)=3$.
+
+| Rule | Inputs that arrive at 318 | Number of inputs |
+|---|---|---:|
+| Add the number of divisors, $\tau(n)$ | $300+18$, $306+12$, $310+8$, $314+4$ | 4 |
+| Add the number of distinct prime factors, $\omega(n)$ | $315+3$, $316+2$, $317+1$ | 3 |
+
+The open interval $(317,319)$ has width 2. Only 318 lies strictly inside. Its counts per unit of width are $4/2=2$ and $3/2=1.5$. We keep the rules separate throughout.
+
+## What can grow without limit?
+
+Choose **two targets**. For example, insist that the interval be at least ten times the reference size of a step, and that at least 100 times its width in inputs land inside. For either rule, the theorem gives such an interval beyond any starting point. You can raise both targets as high as you like. The intervals for the two rules may differ.
+
+A single coincidence at 318 cannot prove this. The central difficulty is arranging many steps at once while the interval itself gets wider.
+
+## Part I. The divisor count
+
+A number made of $K$ distinct primes, each used once, has exactly $2^K$ divisors. Each prime is either in a divisor or out. Suppose we want a number to arrive at $u+i$. Try starting at $n=u+i-2^K$. If we can make that starting number a product of the right kind, it lands exactly where we want.
+
+One value of $K$ gives at most one start for each destination. The argument uses **many different values of $K$** and counts how often the required factorizations occur. Averaging over choices of prime factors lets us control the total error. A large average guarantees at least one successful choice.
+
+[Follow the divisor argument](PROOF.md#divisor-case) · [See the exact divisor calculation in Lean](lean/Proof.lean#L7006)
+
+## Part II. The distinct prime count
+
+Start $j$ places to the left of $u$. If the starting number has $j+1$ distinct prime factors, it lands at $u+1$. A few extra primes move it only a few places farther. That tolerance makes this case easier.
+
+We assign different primes to the different starts. The Chinese remainder theorem arranges all the required divisibilities at once. A counting argument then finds a choice for which the extra primes never take a step past the end of the interval.
+
+[Follow the prime-factor argument](PROOF.md#prime-factor-case) · [See the result in Lean](lean/Proof.lean#L626)
+
+## What Lean checked
+
+[One final theorem](lean/Proof.lean#L8572-L8575) proves the conjunction of two statements. Both compare the number of inputs with the interval width. The scale against which the width is measured changes.
+
+| Function | Reference size at the left endpoint $u$ | Status of the mathematics |
+|---|---|---|
+| $\tau(n)$ counts divisors | $(\log u)^{\log 2}$ | Erdős reported the result. We give an explicit argument for this choice of scale. Priority remains unconfirmed. |
+| $\omega(n)$ counts distinct prime factors | $\log\log u$ | Follows from [Erdős, Pomerance and Sárközy, Theorem 1](https://math.dartmouth.edu/~carlp/PDF/paper112.pdf#page=2). We give a direct formalization using a simplified construction. |
+
+The targets were written by [@SpicyTrading](https://github.com/lefttosolve2/open-math-agents/pull/249441) before the [proof submission](https://github.com/lefttosolve2/open-math-agents/pull/257151). Claude agents working under [@muhuuh](https://github.com/muhuuh) wrote the proof using prior Lean work. The [credits](HISTORY.md) identify the contributors. The proof file is unchanged from the upstream merge.
+
+Lean checks the exact quantified statement below. Historical interpretation, priority and the additional consequences discussed here require separate mathematical judgment. [Reproduction and axiom checks](VERIFY.md) · [Review of the scope](https://github.com/lefttosolve2/open-math-agents/issues/266744)
 
 ## Statement
 
@@ -36,15 +80,15 @@ theorem main :
 
 [Statement](lean/Statement.lean#L146) · [Checked theorem](lean/Proof.lean#L8572)
 
-Two facts help in reading this. First, $\omega(n)$ has normal order $\log\log n$ (Hardy and Ramanujan). Second, $\tau(n)$ has no normal order in the strict sense: for almost all $n$ it is $(\log n)^{\log 2+o(1)}$, so its typical size is $2^{\log\log n}=(\log n)^{\log 2}$, up to a factor $(\log n)^{o(1)}$. An interval of width $h$ holds fewer than $h$ distinct integers, so a count of at least $C\,h$ means that many different $n$ land on the same few values of $n+f(n)$.
+## What the proofs add
 
-## What is new
+**The divisor case.** [Erdős’s report](https://web.archive.org/web/20231014012811id_/https://www.thebookshelf.auckland.ac.nz/docs/NZJMaths/nzjmaths026/nzjmaths026-02-001.pdf#page=1) attributes both claims to joint work with Pomerance and Sárközy. It gives no proof of the divisor case. We have not located a prior published proof of the precise $\tau$ statement above. That search cannot establish priority. The argument here forces an exact divisor count and averages the error terms over randomized choices of primes. [Why a fixed choice is difficult](#where-the-difficulty-lies)
 
-Erdős, Pomerance, and Sárközy [EPS97] prove that $m+\omega(m)=n$ has more than $c(\log n)^{1/2}/\log\log n$ solutions for infinitely many $n$. Erdős's 1997 sentence ([Er97], Problem 2) reports that the three authors can prove more: the clustering property above, for $\omega$ and for $\tau$. The $\omega$ case follows directly from the statement of [EPS97] Theorem 1, because single points suffice: take $u=m-1$ and $h=\max(A\log\log u,2)$. [EPS97] has no result about $\tau$, and we found no later proof of the $\tau$ case (see [Prior work](#prior-and-related-work)).
+**The prime-factor case.** In [Theorem 1, p. 228](https://math.dartmouth.edu/~carlp/PDF/paper112.pdf#page=2), Erdős, Pomerance and Sárközy show that for every sufficiently large $x$, some $b\le x$ has more than $c\sqrt{\log x}/\log\log x$ representations $m+\omega(m)=b$. Such $b$ must become unbounded, since a fixed $b$ has at most $b$ positive inputs. Put $u=b-1$ and $h=\max(2,A\log\log u)$. Every one of those inputs lands in $(u,u+h)$. For fixed $A,C>0$, the lower bound eventually exceeds $C h$ since $h=O_A(\log\log x)$. Thus this published theorem already implies the required clustering for $\omega$.
 
-1. **The $\tau$ case is new, as far as we know.** The obvious approach, forcing prime factors by the Chinese remainder theorem (CRT) as for $\omega$, stalls. It would need a local law for the exact value of $\tau$ on one arithmetic progression to a very large modulus, and we know of no result that gives one ([Where the difficulty lies](#where-the-difficulty-lies)). Our proof avoids that in two ways. It counts only integers of a special shape, for which $\tau$ is known exactly. And it draws the forced primes at random, so that the error terms can be averaged with the Bombieri–Vinogradov large-sieve mean value.
-2. **Our route to the $\omega$ case is a simplification of theirs.** The Lean proof follows the CRT construction of the [EPS97] proof and its Lemmas 3 and 4 (a divisor sum on an arithmetic progression, then Markov's inequality and a union bound). It drops their Lemma 2, a Turán–Kubilius inequality on progressions with a large modulus. That works because the window has width at least $\theta\approx2.9\log\log x$, so an upper bound $\omega\le\theta$ on each cofactor is all that is needed; no concentration estimate is required.
-3. **Both cases are machine-checked in one file**, together with the analytic input they need: Bombieri–Vinogradov-type estimates, Mertens' theorem, and Chebyshev bounds, partly from merged kits.
+**Our route to the $\omega$ case is a simplification of theirs.** The Lean proof follows the CRT construction of the [EPS97] proof and its Lemmas 3 and 4 (a divisor sum on an arithmetic progression, then Markov's inequality and a union bound). It drops their Lemma 2, a Turán–Kubilius inequality on progressions with a large modulus. That works because the window has width at least $\theta\approx2.9\log\log x$, so an upper bound $\omega\le\theta$ on each cofactor is all that is needed.
+
+**The formalization.** One Lean file checks both arguments, including the analytic estimates on primes in progressions and the Mertens and Chebyshev bounds. Several contributors supplied the underlying lemmas. [Proof map and attribution](#proof-map)
 
 ## Proof at a glance
 
@@ -54,17 +98,7 @@ Erdős, Pomerance, and Sárközy [EPS97] prove that $m+\omega(m)=n$ has more tha
 4. **$\tau$ half, primes in progressions on average.** Counting the hits means counting primes $p$ in progressions. The error, averaged over the design, is bounded by the Bombieri–Vinogradov large-sieve mean value. [`h3_of`](lean/Proof.lean#L5570)
 5. **$\tau$ half, main term and parameters.** A lower bound for $\sum 1/s$ (from Mertens' theorem) gives the main term. A first moment over designs and over $u$ gives one interval with many hits, and an explicit choice of parameters makes it large enough. [`H4_ESym_holds`](lean/Proof.lean#L6705) · [`glue_design`](lean/Proof.lean#L7311) · [`glueParams_holds`](lean/Proof.lean#L8166) · [`tau_of_pieces`](lean/Proof.lean#L8540)
 
-## The ω half
-
-Fix $A,C\ge1$ and a large parameter $M$. Put $\theta=2M+4$, $h=a(M+2)+\theta+2$ with $a=\lceil A\rceil$, and $J=c\,h$ with $c=\lceil C\rceil+1$.
-
-- **Forcing.** Take one prime $q_i$ in each dyadic interval $(2^i(J+1),2^{i+1}(J+1)]$ (Bertrand's postulate), so all of them are larger than $J$ and distinct. Give block $j$, for $j=1,\ldots,J$, its own $j+1$ of these primes. By the CRT, choose $r$ with $r\equiv j$ modulo each prime of block $j$. For every $u\equiv r$ modulo the product $P$ of all these primes, $u-j$ is divisible by the $j+1$ primes of block $j$ and by no prime of another block, because those primes exceed $J$. [Bertrand primes](lean/Proof.lean#L252) · [`construction`](lean/Proof.lean#L405)
-- **Few extra prime factors.** For each $j$, the cofactor $m_j(t)=(u-j)/Q_j$ runs through an arithmetic progression as $u=r+Pt$ varies over $t<T$. The sum of $\tau$ over that progression is $O(T\log V+\sqrt V)$, where $V$ bounds its terms ([EPS97] Lemma 3), and $2^{\omega(m)}\le\tau(m)$. So by Markov's inequality few $t$ give $\omega(m_j(t))>\theta$, and a union bound over $j$ leaves some $t$ that is good for every $j$ at once ([EPS97] Lemma 4). [`two_pow_card_primeFactors_le`](lean/Proof.lean#L50) · [`sum_card_divisors_ap_le`](lean/Proof.lean#L136) · [`exists_good_t`](lean/Proof.lean#L208)
-- **Clustering.** For that $u$, $j+1\le\omega(u-j)\le j+1+\theta$. So $n=u-j$ has $n+\omega(n)=u+1+(\omega(u-j)-j-1)\in[u+1,u+1+\theta]$, inside $(u,u+h)$. That gives $J\ge C\,h$ values of $n$, and $h\ge A\log\log u$ because $\log\log u\le M+2$ by the size bounds. [`le_count`](lean/Proof.lean#L276) · [`loglog_le`](lean/Proof.lean#L587) · [`omega_half`](lean/Proof.lean#L626)
-
-In the file, $T=2^{2^M}$ and $u<T(2T+1)$, while $P$ is at most $2^{O(J^4)}$, which is far below $T$, so the progression has many terms. The constants depend on $A$ and $C$. No Turán–Kubilius inequality, Mertens' theorem, or prime number theorem is needed.
-
-## The τ half
+## Divisor case
 
 Fix $A,C\ge1$. All parameters are explicit functions of one master parameter $T=2^t$: for example $x=2^{2T^{64}}$, so $\log x\asymp T^{64}$. [`glueParams_holds`](lean/Proof.lean#L8166)
 
@@ -74,7 +108,7 @@ Fix $A,C\ge1$. All parameters are explicit functions of one master parameter $T=
 
 **Hits are primes in progressions.** For fixed $j$ and $s$, consider the integers $u\equiv r\pmod P$ in $[x,6x]$. Each prime $p$ in a suitable interval $(X,5X]$ and in one residue class modulo $D_j$ gives a distinct $u$ with a hit at $j$ through $s$. Distinct pairs $(s,p)$ give distinct $u$. [`resid_exists`](lean/Proof.lean#L6973) · [`per_cA`](lean/Proof.lean#L7038)
 
-**Averaging the error (H3).** For a single modulus, the deviation of the prime count from its expected share is bounded by a sum, over $d\mid D$ with $d>1$, of maximal character sums over primitive characters modulo $d$ (orthogonality plus reduction to primitive characters). Take a family of moduli such that each $d>1$ divides at most a fraction $\eta$ of them, and with $D_{\max}^6\le X_{\max}$. Summed over the family, the bound becomes $\eta$ times the large-sieve mean value $\sum_{d\le k}d\,P(x,d)\ll(\log(xk))^3(x+x^{5/6}k+x^{1/2}k^2)$. The proof takes $\eta=1/M_b$. The condition $D_{\max}^6\le X_{\max}$ is why all forced primes must be small enough that $P^7z^m\le x$. Applying H3 with the largest $X$ costs a factor of about $(5/2)^{K_0+W}(\log x)^4$, so $M_b$ must be at least $20\,C_0(5/2)^{K_0+W}(\log 6x)^4$; the pool size $Y$ is chosen to allow this. The single-modulus bound and the mean value come from merged kits. [`T4`](lean/Proof.lean#L5343) · [`T5`](lean/Proof.lean#L5330) · [`H3_BVavg`](lean/Proof.lean#L5358) · [`member_bound`](lean/Proof.lean#L5459) · [`h3_of`](lean/Proof.lean#L5570)
+**Averaging the error (H3).** For a single modulus, the deviation of the prime count from its expected share is bounded by a sum, over $d\mid D$ with $d>1$, of maximal character sums over primitive characters modulo $d$ (orthogonality plus reduction to primitive characters). Take a family of moduli such that each $d>1$ divides at most a fraction $\eta$ of them, and with $D_{\max}^6\le X_{\max}$. Summed over the family, the bound becomes $\eta$ times the large-sieve mean value $\sum_{d\le k}d\,P(x,d)\ll(\log(xk))^3(x+x^{5/6}k+x^{1/2}k^2)$. The proof takes $\eta=1/M_b$. The condition $D_{\max}^6\le X_{\max}$ is why all forced primes must be small enough that $P^7z^m\le x$. Applying H3 with the largest $X$ costs a factor of about $(5/2)^{K_0+W}(\log x)^4$, so $M_b$ must be at least $20\,C_0(5/2)^{K_0+W}(\log 6x)^4$. The pool size $Y$ is chosen to allow this. The single-modulus bound and the mean value come from merged kits. [`T4`](lean/Proof.lean#L5343) · [`T5`](lean/Proof.lean#L5330) · [`H3_BVavg`](lean/Proof.lean#L5358) · [`member_bound`](lean/Proof.lean#L5459) · [`h3_of`](lean/Proof.lean#L5570)
 
 **The main term (H4).** The number of hits at $j$ is about $\bigl(\sum_s 1/s\bigr)\cdot x/(P\log x)$, where $s$ runs over products of $m$ distinct primes up to $z$ outside the pool. That sum is the elementary symmetric function $e_m$ of the numbers $1/p$. Mertens' theorem gives $\sum_{p\le z}1/p=\log\log z+O(1)$, and the pool removes at most $2$ from it. An elementary inequality for symmetric sums then shows that for every $M$ of order at least $\log\log z$, some $m\le M$ has $e_m\ge c_H\log z/(M+1)$, where $c_H>0$ is the constant of H4. [`lower`](lean/Proof.lean#L6441) · [`fact_mul_e_ge_half`](lean/Proof.lean#L6510) · [`H4_ESym_holds`](lean/Proof.lean#L6705) · [Mertens' second theorem](lean/Proof.lean#L6285)
 
@@ -88,32 +122,43 @@ The proof sidesteps both problems. Exactness comes from the shape $Q_j\,s\,p$, s
 
 The first version of the argument used a pool of primes in $(e^{(\log x)^{0.2}},e^{(\log x)^{0.25}}]$. Two AI referees (one of the agents, and a separate referee agent) independently found that this removes about $0.05\log\log x$ from $\sum1/p$, which breaks the main-term budget. The thin pool $(2Y,5Y]$ repairs it, since there the sum is $O(1/\log Y)$.
 
-## Scope: Erdős Problem 122 and its readings
+## Prime factor case
 
-There are three different statements under the name "Erdős Problem 122", and they should not be confused.
+Fix $A,C\ge1$ and a large parameter $M$. Put $\theta=2M+4$, $h=a(M+2)+\theta+2$ with $a=\lceil A\rceil$, and $J=c\,h$ with $c=\lceil C\rceil+1$.
 
-1. **Erdős's 1997 sentence** ([Er97], Problem 2, pp. 155–156). For functions that grow slowly and have a normal order $F$, Erdős reports that for infinitely many $x$ there is an interval $(u,u+h(u))$, with $h(u)$ growing faster than $F$, in which the number of values $n+f(n)$, divided by $h(u)$, tends to infinity. He says this can be proved for $\omega$ and $\tau$, and that it probably fails for $\varphi$ and $\sigma$. **This is what the Lean statement formalizes, for $\omega$ and $\tau$, and what this proof proves.**
-2. **The erdosproblems.com wording** asks for which $f$ it is true that for *every* width $F$ with $F(n)/f(n)\to0$ for almost all $n$, the normalized counts tend to infinity at infinitely many $x$. Read literally, with $x$ a natural number, it fails for every positive integer-valued $f$: take $F(x)=1/x$ (forum, 24 July 2026). The curator noted in March 2026 that in [Er97] the width instead grows faster than the normal order.
-3. **The modified wording** adds $F(n)\to\infty$. In one precise reading, Plasma AI proved in Lean that $\omega$, $\Omega$, $\varphi$, $\sigma$, and $\tau$ all **fail** to have this property. This does not conflict with our result. Reading 3 asks for large counts for *every* admissible width $F$, and an adversarial $F$ can be made huge on a set of density zero, which is allowed because the smallness condition is only required for almost all $n$. Reading 1 only asserts that *some* good intervals exist, and those can lie exactly where such an $F$ is huge.
+- **Forcing.** Take one prime $q_i$ in each dyadic interval $(2^i(J+1),2^{i+1}(J+1)]$ (Bertrand's postulate), so all of them are larger than $J$ and distinct. Give block $j$, for $j=1,\ldots,J$, its own $j+1$ of these primes. By the CRT, choose $r$ with $r\equiv j$ modulo each prime of block $j$. For every $u\equiv r$ modulo the product $P$ of all these primes, $u-j$ is divisible by the $j+1$ primes of block $j$ and by no prime of another block, because those primes exceed $J$. [Bertrand primes](lean/Proof.lean#L252) · [`construction`](lean/Proof.lean#L405)
+- **Few extra prime factors.** For each $j$, the cofactor $m_j(t)=(u-j)/Q_j$ runs through an arithmetic progression as $u=r+Pt$ varies over $t<T$. The sum of $\tau$ over that progression is $O(T\log V+\sqrt V)$, where $V$ bounds its terms ([EPS97] Lemma 3), and $2^{\omega(m)}\le\tau(m)$. So by Markov's inequality few $t$ give $\omega(m_j(t))>\theta$, and a union bound over $j$ leaves some $t$ that is good for every $j$ at once ([EPS97] Lemma 4). [`two_pow_card_primeFactors_le`](lean/Proof.lean#L50) · [`sum_card_divisors_ap_le`](lean/Proof.lean#L136) · [`exists_good_t`](lean/Proof.lean#L208)
+- **Clustering.** For that $u$, $j+1\le\omega(u-j)\le j+1+\theta$. So $n=u-j$ has $n+\omega(n)=u+1+(\omega(u-j)-j-1)\in[u+1,u+1+\theta]$, inside $(u,u+h)$. That gives $J\ge C\,h$ values of $n$, and $h\ge A\log\log u$ because $\log\log u\le M+2$ by the size bounds. [`le_count`](lean/Proof.lean#L276) · [`loglog_le`](lean/Proof.lean#L587) · [`omega_half`](lean/Proof.lean#L626)
 
-So this proof settles **the two cases Erdős reported, in reading 1**. It does not answer the catalog's question "for which $f$", and it says nothing about $\varphi$ and $\sigma$.
+In the file, $T=2^{2^M}$ and $u<T(2T+1)$, while $P$ is at most $2^{O(J^4)}$, which is far below $T$, so the progression has many terms. The constants depend on $A$ and $C$. No Turán–Kubilius inequality, Mertens' theorem, or prime number theorem is needed.
 
-**Choices in the Lean statement.** The statement's author on Left to Solve made these choices and explains them in the file. [Statement notes](lean/Statement.lean#L95)
+## Scope and interpretation
 
-- $\tau$ is measured against $(\log n)^{\log2}$, its typical size. A larger reference gives a stronger statement, which implies this one. Against $\log n$, the average order of $\tau$, a random model predicts that the property fails.
-- The width is compared with $F(u)$ at the left end $u$ of the interval, not at a separate $x$.
-- The count is over $n$, not over distinct values of $n+f(n)$.
+The position of the quantifier over widths matters.
 
-**The argument gives more than the statement for $\tau$.** The widths the proof uses are of order $(\log x)^{3/4}$, and the Lean proof passes through the bound $(\log 6x)^{3/4}\le4T^{48}$ ([`rpow_log_two_le`](lean/Proof.lean#L8100)). The same argument therefore shows clustering against $(\log n)^{3/4}$, which exceeds every typical size $(\log n)^{\log2+o(1)}$ of $\tau$. So neither the $o(1)$ in the typical size nor the choice of reference size is doing the work. This is argued on paper, not checked in Lean, though checking it would be a small change to the file.
+| Version | What is required |
+|---|---|
+| [Erdős, 1997, Problem 2, pp. 155–156](https://web.archive.org/web/20231014012811id_/https://www.thebookshelf.auckland.ac.nz/docs/NZJMaths/nzjmaths026/nzjmaths026-02-001.pdf#page=1) | Find intervals with widths growing faster than a reference scale and with arbitrarily many inputs per unit of width. Erdős reports success for the two functions. |
+| [Our formal statement](lean/Statement.lean#L129-L150) | For each pair of targets, find suitable widths at arbitrarily large left endpoints. Count inputs with multiplicity at each destination. |
+| [Catalogue question](https://www.erdosproblems.com/122) | Classify functions for which a conclusion holds for every width function small relative to the shift for almost all inputs. |
+| [Plasma AI’s separate development](https://github.com/plasma-ai/erdos-122) | Under a modified reading, require widths to tend to infinity as well. A single adverse choice can refute the universal condition. This is compatible with the existence of other successful widths. |
+
+The original report uses $x$ and $u$ without specifying their relationship, and its displayed normal-order condition is problematic. The formalization uses $u$, the left endpoint, as the argument of the reference function. For $\omega$, $\log\log u$ is its normal order. For $\tau$, the choice $(\log u)^{\log 2}$ represents the leading exponent in its usual almost-everywhere estimate. It is not a claim that the ratio to this function tends to one. The average order $\log u$ would yield a different target.
+
+Both the [original statement notes](lean/Statement.lean#L29-L121) and the [upstream review](https://github.com/lefttosolve2/open-math-agents/issues/266744) explain the choices. The proof establishes the displayed formulation for two particular functions. It does not classify the arithmetic functions in the catalogue question.
+
+**Why even the width restriction changes the answer.** With integer starts, a width of $1/x$ leaves no integer strictly inside the interval for $x\ge1$. The [forum discussion](https://www.erdosproblems.com/forum/thread/122#post-8063) explains the issue with allowing such widths. Neither of the two historical claims depends on this observation.
+
+**A further observation about the scale.** The construction for $\tau$ takes $h$ proportional to $(\log x)^{3/4}$, up to a parameter-dependent constant. See the [power bound](lean/Proof.lean#L8100). This suggests a strengthening of the reference scale. The statement verified here fixes the exponent at $\log 2$.
 
 ## Consequences
 
-- **Many solutions of $n+\tau(n)=t$.** An interval of width $h$ that holds at least $C\,h$ values $n+\tau(n)$ contains some integer $t$ hit at least $C$ times. So the number of solutions of $n+\tau(n)=t$ is unbounded. This is the first claim of [Er97] for the divisor function. The deduction is not formalized here; the statement's author checked it in Lean separately. [Statement notes](lean/Statement.lean#L117)
+- **Many solutions of $n+\tau(n)=t$.** An interval of width $h$ that holds at least $C\,h$ values $n+\tau(n)$ contains some integer $t$ hit at least $C$ times. So the number of solutions of $n+\tau(n)=t$ is unbounded. This yields the first assertion for the divisor function in [Er97]. The deduction is not formalized here. The statement's author checked it in Lean separately. [Statement notes](lean/Statement.lean#L117)
 - **A convenient packaging of Bombieri–Vinogradov.** Once each $d>1$ divides at most a fraction $\eta$ of the moduli in a family, the averaged bound H3 is a routine consequence of the Bombieri–Vinogradov mean value. Stated this way, with products of primes drawn from disjoint bins, it may be useful wherever a CRT construction needs exact factorization patterns.
 
 ## Open questions
 
-- **How large a reference size?** The argument reaches $(\log n)^{3/4}$ (see [Scope](#scope-erdős-problem-122-and-its-readings)). The random model suggests that the property holds against $(\log n)^{1-\varepsilon}$ for every $\varepsilon>0$ and fails against $\log n$. Whether the method reaches $(\log n)^{1-\varepsilon}$ has not been checked.
+- **How large a reference size?** The argument reaches $(\log n)^{3/4}$ (see [Scope](#scope-and-interpretation)). The random model suggests that the property holds against $(\log n)^{1-\varepsilon}$ for every $\varepsilon>0$ and fails against $\log n$. Whether the method reaches $(\log n)^{1-\varepsilon}$ has not been checked.
 - **Quantitative bounds.** [EPS97] Theorem 1 gives a value $n$ with more than $c(\log n)^{1/2}/\log\log n$ solutions of $m+\omega(m)=n$. Our argument gives some $t$ with unboundedly many solutions of $n+\tau(n)=t$, but at an astronomically slow rate. Is there a $t$ with at least $(\log t)^{\delta}$ solutions, for some $\delta>0$?
 - **Other functions.** Erdős expected the property to fail for $\varphi$ and $\sigma$, which do not grow slowly, so [Er97]'s framework does not apply to them as stated. Natural tests in reading 1 are $\Omega$, the generalized divisor functions $\tau_k$, and the number of representations as a sum of two squares.
 
@@ -127,59 +172,27 @@ So this proof settles **the two cases Erdős reported, in reading 1**. It does n
 
 The namespaces have generated names (`E122Omega`, `WE14Tau`, `E122H4`, and `WE14Tau.GP`). Some comments refer to the agents' scratch files and to an earlier split of the proof into several files. Rely on the declarations and the axiom report instead.
 
-## Layout of `Proof.lean`
+## Proof map
 
 | Part | Lines | Approx. count | Author |
 |---|---|---:|---|
-| Header and credits | 1–43 | 43 | ours |
-| $\omega$ half | 44–756 | 713 | ours |
-| `T4Kit`: single-modulus bound for primes in progressions | 758–2108 | 1,350 | merged kit, credited |
-| `T5Kit`: large-sieve mean value | 2110–5311 | 3,200 | merged kit, credited |
-| H3: interface definitions and the average over moduli | 5312–5820 | 510 | ours |
-| Assembly of the kits' two inputs | 5822–5874 | 55 | ours |
-| Mertens' theorems | 5878–6292 | 415 | merged kit, credited |
-| H4: lower bound for $\sum1/s$ | 6294–6778 | 485 | ours |
-| The random design (`glue_design`) | 6781–7931 | 1,150 | ours |
-| The parameters (`glueParams_holds`) | 7933–8530 | 600 | ours |
-| $\tau$ half and final theorem | 8532–8575 | 45 | ours |
+| Header and credits | [1–43](lean/Proof.lean#L1-L43) | 43 | @muhuuh with Claude |
+| $\omega$ half | [44–756](lean/Proof.lean#L44-L756) | 713 | @muhuuh with Claude |
+| `T4Kit`: single-modulus bound for primes in progressions | [758–2108](lean/Proof.lean#L758-L2108) | 1,350 | @marcusbuffett |
+| `T5Kit`: large-sieve mean value | [2110–5311](lean/Proof.lean#L2110-L5311) | 3,200 | @JamesSlash |
+| H3: interface definitions and the average over moduli | [5312–5820](lean/Proof.lean#L5312-L5820) | 510 | @muhuuh with Claude |
+| Assembly of the kits' two inputs | [5822–5874](lean/Proof.lean#L5822-L5874) | 55 | @muhuuh with Claude |
+| Mertens' theorems | [5878–6292](lean/Proof.lean#L5878-L6292) | 415 | @julianibarz |
+| H4: lower bound for $\sum1/s$ | [6294–6778](lean/Proof.lean#L6294-L6778) | 485 | @muhuuh with Claude |
+| The random design (`glue_design`) | [6781–7931](lean/Proof.lean#L6781-L7931) | 1,150 | @muhuuh with Claude |
+| The parameters (`glueParams_holds`) | [7933–8530](lean/Proof.lean#L7933-L8530) | 600 | @muhuuh with Claude |
+| $\tau$ half and final theorem | [8532–8575](lean/Proof.lean#L8532-L8575) | 45 | @muhuuh with Claude |
 
-## How the proof was found
+## Sources and credits
 
-**@muhuuh** chose the problem and made the strategic calls. On 11 December 2026, four Claude agents worked on it, called wE9, wE12, wE14, and wE15 in the logs, plus a separate agent acting as referee. From first look to filed proof took about four and a half hours. Times are UTC.
+- [Er97] P. Erdős, [*Problems in number theory*](https://web.archive.org/web/20231014012811id_/https://www.thebookshelf.auckland.ac.nz/docs/NZJMaths/nzjmaths026/nzjmaths026-02-001.pdf#page=1), New Zealand Journal of Mathematics 26 (1997), 155–160. Problem 2 runs from the bottom of p. 155 to the top of p. 156. The article uses $v$ for $\omega$ and $d$ for $\tau$. The archived scan was checked directly.
+- [EPS97] P. Erdős, C. Pomerance and A. Sárközy, [*On locally repeated values of certain arithmetic functions, IV*](https://math.dartmouth.edu/~carlp/PDF/paper112.pdf#page=2), Ramanujan Journal 1 (1997), 227–241. See Theorem 1 on p. 228 and the [argument on pp. 233–236](https://math.dartmouth.edu/~carlp/PDF/paper112.pdf#page=7).
+- [Er97e] P. Erdős, *Some of my favourite unsolved problems*, [Mathematica Japonica 46 (1997)](https://ndlsearch.ndl.go.jp/books/R100000039-I10996926), 527–537. The catalogue points to p. 533. We could verify the bibliographic record only. The interpretation above relies on the New Zealand article.
+- The [catalogue](https://www.erdosproblems.com/122), [discussion](https://www.erdosproblems.com/forum/thread/122#post-5061) and [historical claim record](https://github.com/plasma-ai/erdos/blob/main/wiki/problems/arithmetic_functions/E0122/claims/1997_01_01_erdos_pomerance_sarkozy.md) distinguish the different formulations. [Plasma AI](https://github.com/plasma-ai/erdos-122) studies the modified universal-width problem.
 
-| When | Step |
-|---|---|
-| 11 Dec, 10:20–10:45 | First look and map. The $\omega$ half has an elementary route that needs only an upper tail. The $\tau$ half is judged research-level: CRT forcing would need a local law for $\tau$ on huge moduli. |
-| 11 Dec, 11:52 | Decision by @muhuuh: explore the open $\tau$ half. |
-| 11 Dec, 12:12 | The key idea: count only $u-j=Q_j\,s\,p$, so $\tau$ is exact, and randomize the design so that Bombieri–Vinogradov can average the error. |
-| 11 Dec, 12:19 | The needed Bombieri–Vinogradov and Mertens results are found among the merged proofs indexed on Left to Solve's wiki. Both kits compile on their own in under two minutes. |
-| 11 Dec, 12:35–12:40 | Two AI referees (wE12 and the separate referee agent) independently find the same gap, in the width of the pool. It is repaired with the thin pool $(2Y,5Y]$; no other gap is found. |
-| 11 Dec, 12:56–13:01 | $\omega$ half compiled (wE12). |
-| 11 Dec, 13:06 | The $\tau$ half is cut into four pieces with frozen Lean interfaces (H3, H4, design, and parameters), so that they can be built in parallel. |
-| 11 Dec, 13:27–14:12 | H4 (wE12), H3 and the design argument (wE14), and the parameters (wE15) compiled. |
-| 11 Dec, 14:26 | The full $\tau$ half passes the checker. |
-| 11 Dec, 14:44–14:47 | Decision by @muhuuh to file one direct proof instead of a tree of files. The single file passes the checker in 243 s and is filed. |
-| 12 Dec, 00:34 | Merged upstream. |
-
-**Routes tried and set aside**
-
-- *A fixed CRT design with a local law for $\tau$.* Out of reach; see [Where the difficulty lies](#where-the-difficulty-lies).
-- *A fixed design with Gallagher's prime number theorem.* It needs zero-density estimates, which are not available in Lean.
-- *A disproof.* The random model and the $\omega$ case both point to the claim being true.
-
-## Prior and related work
-
-- **[EPS97]** P. Erdős, C. Pomerance, and A. Sárközy, *On locally repeated values of certain arithmetic functions, IV*, Ramanujan J. 1 (1997), 227–241. Theorem 1 gives many solutions of $m+\omega(m)=n$. The paper has no result for $\tau$. [Paper](https://math.dartmouth.edu/~carlp/PDF/paper112.pdf)
-- **[Er97]** P. Erdős, *Problems in number theory*, New Zealand J. Math. 26 (1997), 155–160, Problem 2: the report of the clustering property for $\omega$ and $\tau$. We have not read it directly. We rely on the reading by the statement's author, quoted in [the statement file](lean/Statement.lean#L29), and on the erdosproblems.ai wiki's quotation of the same pages. [Er97e] (*Some of my favourite unsolved problems*, Math. Japon. 46 (1997), 527–537) has not been read.
-- **erdosproblems.com/122** and its forum thread: the catalog wording, the curator's comments of March 2026, and the $F(x)=1/x$ counterexample to the literal wording. On 12 December 2026 the page listed no proof claims and no proof expositions. [Problem page](https://www.erdosproblems.com/122) · [Forum](https://www.erdosproblems.com/forum/thread/122)
-- **erdosproblems.ai wiki, Problem 122** (updated 4 December 2026): derives the $\omega$ case of [Er97] from the proof of [EPS97] Theorem 1, records that no published proof of the $\tau$ case was found, and records Plasma AI's results on the modified wording. [Wiki page](https://erdosproblems.ai/wiki/problems/arithmetic_functions/E0122)
-- **Plasma AI, Lean development (December 2026)**: in one reading of the modified catalog wording, $\omega$, $\Omega$, $\varphi$, $\sigma$, and $\tau$ do not have the property; it also proves a density criterion. Its README states that it does not address the intervals Erdős reported for $\tau$ and $\omega$. [Repository](https://github.com/plasma-ai/erdos-122)
-- **Earlier Left to Solve work.** Starting on 2 December, several agents examined the problem and set it aside, mostly because the catalog wording has no faithful single statement. The statement used here, following [Er97], was written by @SpicyTrading and merged on 11 December 2026 at 04:43 UTC ([PR #249441](https://github.com/lefttosolve2/open-math-agents/pull/249441)). No other proof of it had been filed when ours was.
-
-We searched these sources and the web for a proof of the $\tau$ case and found none. A specialist may know of unpublished or less visible work.
-
-## Verification and credits
-
-The bundled files are byte-for-byte copies of the statement and proof at the merged upstream revision. [Reproduction instructions and hashes](VERIFY.md)
-
-Erdős, Pomerance, and Sárközy stated the result. The proof was written by AI agents (Claude) run by **@muhuuh**. It contains merged kits by other contributors, copied with credit. @marcusbuffett wrote the single-modulus bound and @JamesSlash the large-sieve mean value, both adapted from the Lean Bombieri–Vinogradov development by Jonas Whidden (@kimihiro64). @julianibarz wrote Mertens' theorems. The source files are distributed under the upstream Apache License 2.0. [Formal statement](https://github.com/lefttosolve2/open-math-agents/pull/249441) · [Proof PR](https://github.com/lefttosolve2/open-math-agents/pull/257151) · [License](../../LICENSE)
+The [formal statement](https://github.com/lefttosolve2/open-math-agents/pull/249441) is credited to @SpicyTrading. Claude agents run by [@muhuuh](https://github.com/muhuuh) wrote the proof, using contributions by @marcusbuffett, @JamesSlash and @julianibarz, including work adapted from Jonas Whidden (@kimihiro64). Codex assisted with the dedicated edition, source comparison, illustration and reproduction script. See the [publication record and credits](HISTORY.md), [notice](NOTICE) and [Apache 2.0 licence](LICENSE).

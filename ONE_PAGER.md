@@ -1,60 +1,62 @@
-# A claim Erdős left unproved: numbers plus their divisor counts pile up
+# Why do different numbers land in the same place?
 
-**Theorem (Erdős's claimed τ case of Problem 122).** Write $\tau(n)$ for the number of divisors of $n$. Choose any factor, say 100. Then, arbitrarily far out on the number line, there are stretches that receive more than 100 times as many of the numbers $n+\tau(n)$ as they contain whole numbers. These stretches are wider than the typical number of divisors at that size, by as large a factor as you like.
+[Homepage and animation](README.md) · [Full mathematical proof](PROOF.md) · [Verification](VERIFY.md) · [Publication history](HISTORY.md)
 
-This settles one of the two cases Erdős said he could prove. It is not a solution of Erdős Problem 122 in the general form that the erdosproblems.com catalog gives it ([see below](#what-this-does-and-does-not-settle)).
+## Seven ways to reach 318
 
-Paul Erdős wrote in 1997 that he, Carl Pomerance, and András Sárközy could prove this, but they never published a proof. In December 2026, AI agents (Claude) run by **@muhuuh** proved it, together with the companion case for $\omega(n)$, the number of distinct prime factors of $n$. The proof is about 8,600 lines of code for the Lean proof assistant, which checked every step.[^lean] **No human specialist has reviewed the divisor-case proof yet.** [Problem page](https://www.erdosproblems.com/122) · [Technical write-up](README.md)
+![On adding divisor counts, four inputs land at 318. On adding prime-factor counts, three different inputs reach 318.](figures/seven-ways.png)
 
-## The pattern
+## Why count the inputs?
 
-Add to each number its count of divisors. For $n=1,\ldots,8$ you get
+For each positive integer $n$, take one step to the right by $f(n)$. We count **how many different starting numbers** end inside an interval. Several can land on the same integer. Each counts once.
 
-| $n$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| $\tau(n)$ | 1 | 2 | 2 | 3 | 2 | 4 | 2 | 4 |
-| $n+\tau(n)$ | 2 | 4 | 5 | 7 | 7 | 10 | 9 | 12 |
+For example, $300=2^2\cdot3\cdot5^2$. A divisor can contain zero, one or two factors of 2, zero or one factor of 3, and zero, one or two factors of 5. That gives $3\cdot2\cdot3=18$ choices. Write $\tau(300)=18$. The other rule counts only the three distinct primes, so $\omega(300)=3$.
 
-Usually the results are all different, but sometimes several numbers land on the same spot. Both 4 and 5 land on 7. Further out, four numbers land on 122:
+| Rule | Inputs that arrive at 318 | Number of inputs |
+|---|---|---:|
+| Add the number of divisors, $\tau(n)$ | $300+18$, $306+12$, $310+8$, $314+4$ | 4 |
+| Add the number of distinct prime factors, $\omega(n)$ | $315+3$, $316+2$, $317+1$ | 3 |
 
-$$112+10=114+8=116+6=118+4=122.$$
+The open interval $(317,319)$ has width 2. Only 318 lies strictly inside. Its counts per unit of width are $4/2=2$ and $3/2=1.5$. We keep the rules separate throughout.
 
-In this example, each step of 2 to the right happens to lose exactly 2 divisors. Erdős's claim is that pile-ups like this get as dense as you like, in the sense of the theorem above. A stretch of a given width holds only as many whole numbers as its width. So if it catches 100 times as many values $n+\tau(n)$, many different $n$ must land on the same few spots.
+## What can grow without limit?
 
-## Why it is hard
+Choose **two targets**. For example, insist that the interval be at least ten times the reference size of a step, and that at least 100 times its width in inputs land inside. For either rule, the theorem gives such an interval beyond any starting point. You can raise both targets as high as you like. The intervals for the two rules may differ.
 
-The number of divisors jumps around wildly: 7 has 2 divisors, 8 has 4, 12 has 6, and 720 has 30. To make many numbers land in one short stretch, you have to control $\tau(n)$ **exactly** for many neighboring $n$ at once.
+A single coincidence at 318 cannot prove this. The central difficulty is arranging many steps at once while the interval itself gets wider.
 
-For the simpler companion case, about $\omega(n)$, a classic trick works. You *plant* prime factors in advance: you choose a number $u$ so that $u-1$ is divisible by some chosen primes, $u-2$ by others, and so on. The Chinese remainder theorem, an ancient method for building a number with prescribed remainders, makes this possible. For divisors, planting is not enough. Planted primes fix only part of the divisor count, and the rest still varies too much. Controlling the rest with known tools would need far more precise information about primes in arithmetic progressions than anyone can prove. (An arithmetic progression is a sequence like 7, 17, 27, 37, …, and counting the primes in it accurately is a central hard problem in number theory.)
+## Part I. The divisor count
 
-## How the proof works
+A number made of $K$ distinct primes, each used once, has exactly $2^K$ divisors. Each prime is either in a divisor or out. Suppose we want a number to arrive at $u+i$. Try starting at $n=u+i-2^K$. If we can make that starting number a product of the right kind, it lands exactly where we want.
 
-The proof uses two ideas.
+One value of $K$ gives at most one start for each destination. The argument uses **many different values of $K$** and counts how often the required factorizations occur. Averaging over choices of prime factors lets us control the total error. A large average guarantees at least one successful choice.
 
-1. **Only count numbers whose divisor count is known exactly.** It looks only for numbers $n$ that are products of distinct primes, of three kinds: the planted primes, a few small primes, and one large prime. A product of $K$ distinct primes has exactly $2^K$ divisors, so no guesswork is needed. The numbers $n$ are chosen so that each one, plus its divisor count, lands inside the chosen stretch.
-2. **Plant the primes at random.** Instead of one carefully chosen set of planted primes, the proof draws them at random from a large pool of primes. Some draws might be unlucky, but on average the errors in counting primes are small. That average is exactly what a famous theorem on primes, the Bombieri–Vinogradov theorem, controls. If the average count is large, at least one draw does as well as the average.
+[Follow the divisor argument](PROOF.md#divisor-case) · [See the exact divisor calculation in Lean](lean/Proof.lean#L7006)
 
-The companion case for $\omega(n)$ follows from a 1997 paper by Erdős, Pomerance, and Sárközy. Our proof of it is a shortened version of their argument, and Lean checks both cases.
+## Part II. The distinct prime count
 
-## How the proof came together
+Start $j$ places to the left of $u$. If the starting number has $j+1$ distinct prime factors, it lands at $u+1$. A few extra primes move it only a few places farther. That tolerance makes this case easier.
 
-**@muhuuh** chose the problem and made the strategic calls. On 11 December 2026, four Claude agents worked on it, and a fifth acted as a referee. From first look to submitted proof took about four and a half hours.
+We assign different primes to the different starts. The Chinese remainder theorem arranges all the required divisibilities at once. A counting argument then finds a choice for which the extra primes never take a step past the end of the interval.
 
-- **Morning.** A first look. The prime-factor case has an elementary route, but the divisor case looks like a research problem: the obvious method would need results about primes that nobody has.
-- **Around noon.** The key idea: count only numbers with a known divisor count, and plant the primes at random so that an average over the random choices can be used.
-- **Early afternoon.** Before any code was written, two AI referees, one of the four agents and the separate referee, checked the argument independently. Both found the same flaw, in the size of the pool of primes, and it was fixed.
-- **Afternoon.** The proof was split into four pieces with fixed Lean interfaces and built in parallel. The finished file passed the checker at 14:44 UTC and was submitted at once. It was merged on [Left to Solve](https://lefttosolve.com/p/erdos-122) shortly after midnight UTC.
+[Follow the prime-factor argument](PROOF.md#prime-factor-case) · [See the result in Lean](lean/Proof.lean#L626)
 
-The proof reuses Lean libraries that other contributors to Left to Solve had built: the Bombieri–Vinogradov estimates and Mertens' theorem on sums over primes.
+## A step you can check by hand
 
-## What this does and does not settle
+With the divisor rule even small inputs can coincide. The divisors of 4 are 1, 2 and 4, while 5 has only 1 and 5. So $4+3=5+2=7$.
 
-Erdős's 1997 remark concerns two functions, $\omega(n)$ and $\tau(n)$. Lean now checks a proof of both cases, and as far as we know the divisor case had no proof before. The erdosproblems.com catalog lists the remark as Problem 122, but it asks a broader question: *which* functions have a related property. This proof does not answer that question. Erdős also guessed that the property fails for Euler's totient function $\varphi(n)$ and the sum of divisors $\sigma(n)$, and that guess remains open.
+The original illustration used another coincidence at the problem number itself.
 
-As far as we know, the divisor-case argument is new, and no human specialist has checked it or that claim. Lean has checked the proof itself. A specialist review would still add two things: a check that the formal statement captures what Erdős meant, and a check of the literature.
+$$
+112+10=114+8=116+6=118+4=122.
+$$
 
-## Credits
+There are four different starting numbers. Counting only the distinct outputs would give just one. That distinction is essential to the theorem.
 
-Erdős, Pomerance, and Sárközy stated the result. The proof was written by AI agents (Claude) run by **@muhuuh**, with Lean libraries by @marcusbuffett, @JamesSlash, Jonas Whidden, and @julianibarz. [How to check the proof yourself](VERIFY.md)
+## What remains open?
 
-[^lean]: Lean accepts a proof only if each step follows from the rules of logic and from mathematics it has already checked. So you need to trust only two things: the checker itself, and that the formal statement says what Erdős claimed. That statement was written independently, before our work, on [Left to Solve](https://lefttosolve.com/p/erdos-122), a site that collects open problems with exact Lean statements and accepts machine-checked solutions.
+The [catalogue](https://www.erdosproblems.com/122) asks for a classification with a different restriction on the width. Our theorem proves two precise statements with widths we are allowed to choose. The [scope comparison](PROOF.md#scope-and-interpretation) explains the difference. Erdős reported the two cases in 1997. We have not established priority for the divisor argument.
+
+The proof assistant Lean checks that the argument establishes the stated result. Deciding whether those formulas capture the original intent is a separate historical question.
+
+[Read the proof](PROOF.md) · [Check the result in Lean](VERIFY.md) · [Publication history and credit](HISTORY.md)

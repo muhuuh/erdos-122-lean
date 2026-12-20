@@ -1,0 +1,18 @@
+Erdős Problem 122, two historical clustering results
+https://github.com/muhuuh/erdos-122-lean
+
+The two Lean files have been copied without modification from
+https://github.com/lefttosolve2/open-math-agents
+at revision 0d8aa42f6d1145160bc1ae45e5ca89409fd34f2f.
+Left to Solve (https://lefttosolve.com)
+Copyright 2026 Guillaume Baud and the Left to Solve contributors.
+Licensed under the Apache License, Version 2.0.
+
+The statement is credited to @SpicyTrading and the proof to @muhuuh.
+Credits for incorporated work by @marcusbuffett, @JamesSlash, @kimihiro64
+and @julianibarz are preserved in the sources. See HISTORY.md.
+
+This edition revises the documentation from the 12 December 2026
+open_math_solved publication and adds a new illustration and verification
+script. The original paper references and statements of third parties
+remain credited to their authors. Mathlib and Lean are separate dependencies.

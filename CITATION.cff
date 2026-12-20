@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "Please cite this edition and the original sources listed in HISTORY.md."
+title: "Erdős Problem 122 · Lean proofs of two historical clustering results for divisor and distinct prime counts"
+type: software
+authors:
+  - family-names: "Hornung"
+    given-names: "Valentin"
+    website: "https://github.com/muhuuh"
+date-released: "2026-12-20"
+version: "1.0.0"
+repository-code: "https://github.com/muhuuh/erdos-122-lean"
+url: "https://github.com/muhuuh/erdos-122-lean"
+license: Apache-2.0
+abstract: >-
+  Formal proofs in Lean of two existence statements associated with Erdős
+  Problem 122. The counts for n plus its number of divisors, and n plus its
+  number of distinct prime factors, can be arbitrarily large relative to
+  interval width while the width also exceeds any specified multiple of the
+  chosen scale. The general classification is outside these statements.
+keywords:
+  - Erdős Problem 122
+  - arithmetic functions
+  - divisor function
+  - Lean 4
+  - formal verification
+  - number theory
