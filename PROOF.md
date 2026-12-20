@@ -1,6 +1,6 @@
 # Clustering of $n+\tau(n)$ and $n+\omega(n)$
 
-[Homepage and animation](README.md) · [Illustrated guide](ONE_PAGER.md) · [Divisor case](#divisor-case) · [Prime factor case](#prime-factor-case) · [Proof map](#proof-map) · [Verification](VERIFY.md) · [History](HISTORY.md)
+[Homepage and animation](README.md) · [Illustrated guide](ONE_PAGER.md) · [Divisor case](#divisor-case) · [Prime factor case](#prime-factor-case) · [Proof map](#proof-map) · [Verification](VERIFY.md) · [History](HISTORY.md) · [DOI 10.5281/zenodo.25455737](https://doi.org/10.5281/zenodo.25455737)
 
 For each of two arithmetic functions, we construct intervals that receive arbitrarily many inputs per unit of width. Their widths simultaneously exceed any fixed multiple of the reference size. These are [two historical cases](#scope-and-interpretation) associated with [Erdős Problem 122](https://www.erdosproblems.com/122).
 

@@ -8,6 +8,7 @@ authors:
     website: "https://github.com/muhuuh"
 date-released: "2026-12-20"
 version: "1.0.0"
+doi: "10.5281/zenodo.25455737"
 repository-code: "https://github.com/muhuuh/erdos-122-lean"
 url: "https://github.com/muhuuh/erdos-122-lean"
 license: Apache-2.0
@@ -21,6 +22,7 @@ keywords:
   - Erdős Problem 122
   - arithmetic functions
   - divisor function
+  - distinct prime factors
   - Lean 4
   - formal verification
   - number theory

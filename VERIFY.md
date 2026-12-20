@@ -13,6 +13,8 @@
 
 ## Run the bundled check
 
+To check the archived version, download and extract `erdos-122-lean-1.0.0.zip` from Zenodo ([DOI 10.5281/zenodo.25455737](https://doi.org/10.5281/zenodo.25455737)). Open the extracted `erdos-122-lean-1.0.0` directory and start at `elan toolchain install` in the commands below. The archive includes checksums for the source files.
+
 Install Git, [Elan](https://github.com/leanprover/elan) and Python 3.10 or later. Allow several gigabytes for Mathlib. In a terminal with Bash, run the following commands. Use a fresh directory or an existing cached checkout of the exact Mathlib revision.
 
 ```bash

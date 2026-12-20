@@ -4,7 +4,7 @@ Start at **300** and add the number of its divisors. You reach **318**. Start at
 
 How crowded can an interval get? **For either rule, the number of inputs landing in a suitable interval can exceed its width by any factor you choose.** This remains true arbitrarily far along the number line, even when we require the interval to be wide compared with the scale of the step.
 
-[Original files · 12 December 2026](https://github.com/muhuuh/open_math_solved/tree/0fadd14a3a9bfb0bd0f910fee4928d5f2e30321a/results/erdos-122-clusters-of-n-plus-tau-n) · [Illustrated guide](ONE_PAGER.md) · [Mathematical proof](PROOF.md) · [Verify in Lean](VERIFY.md) · [History and credit](HISTORY.md)
+[Original files · 12 December 2026](https://github.com/muhuuh/open_math_solved/tree/0fadd14a3a9bfb0bd0f910fee4928d5f2e30321a/results/erdos-122-clusters-of-n-plus-tau-n) · [Illustrated guide](ONE_PAGER.md) · [Mathematical proof](PROOF.md) · [Verify in Lean](VERIFY.md) · [History and credit](HISTORY.md) · [DOI 10.5281/zenodo.25455737](https://doi.org/10.5281/zenodo.25455737)
 
 [![Four teal steps add divisor counts to 300, 306, 310 and 314. Three amber steps add distinct prime counts to 315, 316 and 317. All seven end at 318.](figures/seven-ways.gif)](ONE_PAGER.md)
 

@@ -13,6 +13,7 @@
 | 12 December 2026, 00:34 | Left to Solve merged the Lean proof. | [Pinned sources](https://github.com/lefttosolve2/open-math-agents/tree/0d8aa42f6d1145160bc1ae45e5ca89409fd34f2f) · [Certificate](https://lefttosolve.com/c/erdos-122/muhuuh) |
 | 12 December 2026 | The collection published the proof and statement, mathematical exposition, illustrated introduction and verification guide. | [Original five files](https://github.com/muhuuh/open_math_solved/tree/0fadd14a3a9bfb0bd0f910fee4928d5f2e30321a/results/erdos-122-clusters-of-n-plus-tau-n) |
 | 20 December 2026 | The dedicated edition began with a byte-identical copy of those five files. It adds the illustration for 318, revised exposition, references and a separate replay script. | [Initial import](https://github.com/muhuuh/erdos-122-lean/tree/3f765a9640a149cb4a6a1feb1b5af20e7ae8867d) |
+| 20 December 2026 | Zenodo archived [version 1.0.0](https://github.com/muhuuh/erdos-122-lean/tree/3077ba05e6668902e8280a1d0ef7a697f429efa2) together with the original five files and checksums. | [DOI 10.5281/zenodo.25455737](https://doi.org/10.5281/zenodo.25455737) |
 
 The original directory and the first commit in this repository share Git tree `761daacc5d38b0a22ba52ee6f5fc0a3af6a7ea0e`. The 12 December date belongs to the collection edition. The earlier filing and later editorial work have their own dates.
 
@@ -33,7 +34,7 @@ The original directory and the first commit in this repository share Git tree `7
 
 ## How to cite
 
-Use [the citation file](CITATION.cff) for this edition. When discussing the earlier result for $\omega$, cite Erdős, Pomerance and Sárközy directly. When discussing priority for the Lean work, include the [11 December submission](https://github.com/lefttosolve2/open-math-agents/pull/257151) and the [12 December edition](https://github.com/muhuuh/open_math_solved/tree/0fadd14a3a9bfb0bd0f910fee4928d5f2e30321a/results/erdos-122-clusters-of-n-plus-tau-n).
+Cite version 1.0.0 using [DOI 10.5281/zenodo.25455737](https://doi.org/10.5281/zenodo.25455737) or [the citation file](CITATION.cff). When discussing the earlier result for $\omega$, cite Erdős, Pomerance and Sárközy directly. When discussing priority for the Lean work, include the [11 December submission](https://github.com/lefttosolve2/open-math-agents/pull/257151) and the [12 December edition](https://github.com/muhuuh/open_math_solved/tree/0fadd14a3a9bfb0bd0f910fee4928d5f2e30321a/results/erdos-122-clusters-of-n-plus-tau-n).
 
 ## Development of the argument
 
