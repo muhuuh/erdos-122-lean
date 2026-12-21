@@ -1,6 +1,10 @@
 # Erdős Problem 122 · How divisor counts make numbers cluster
 
-**Lean 4.37.1 verification branch.** Compare the [two statements](lean/Statement.lean) with the [proofs](lean/Proof.lean) using [Comparator](VERIFY.md). The exposition and line references below follow the [original Lean 4.33.1 edition](https://github.com/muhuuh/erdos-122-lean/blob/d430f6dfb40aedd67442c6445c6b30bf16000dbe/README.md). Its Zenodo record covers that edition.
+> **Palomar verification branch · Lean 4.37.1**
+>
+> Keep `palomar-122` separate. **Do not merge it into `main`.** The [published Lean 4.33.1 edition](https://github.com/muhuuh/erdos-122-lean/blob/d430f6dfb40aedd67442c6445c6b30bf16000dbe/README.md) preserves the original proof and its verification environment. This branch lets [Comparator](VERIFY.md) check the [two historical statements](lean/Statement.lean) separately against the [proofs](lean/Proof.lean) on a newer toolchain.
+
+The source line references below and the Zenodo citation refer to the original edition. See [the branch history](HISTORY.md#lean-4371-verification-branch) for how the two editions relate.
 
 Start at **300** and add the number of its divisors. You reach **318**. Start at 306, 310 or 314 and follow the same rule. You land on 318 every time. Now count distinct prime factors instead. Three other starting numbers reach the very same spot.
 
