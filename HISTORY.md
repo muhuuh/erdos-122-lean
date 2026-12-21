@@ -23,7 +23,7 @@ The original directory and the first commit in this repository share Git tree `7
 
 **Distinct prime factors.** The conclusion already follows from the 1997 joint paper. Our formal proof implements a simplified construction. The [mathematical note](PROOF.md#what-the-proofs-add) also explains the short deduction from their theorem.
 
-**Interpretation.** The [scope discussion](https://github.com/lefttosolve2/open-math-agents/issues/266744) concerns the relationship to the classification problem and the choice of reference size. A verification of the Lean implication does not settle those editorial questions. The exact choices are recorded in [the statement](lean/Statement.lean#L95-L150).
+**Interpretation.** The [scope discussion](https://github.com/lefttosolve2/open-math-agents/issues/266744) concerns the relationship to the classification problem and the choice of reference size. A verification of the Lean implication does not settle those editorial questions. The exact choices are recorded in [the statement](https://github.com/muhuuh/erdos-122-lean/blob/d430f6dfb40aedd67442c6445c6b30bf16000dbe/lean/Statement.lean#L95-L150).
 
 ## Contributors
 
@@ -39,3 +39,8 @@ Cite version 1.0.0 using [DOI 10.5281/zenodo.25455737](https://doi.org/10.5281/z
 ## Development of the argument
 
 The [original working account](https://github.com/muhuuh/open_math_solved/tree/0fadd14a3a9bfb0bd0f910fee4928d5f2e30321a/results/erdos-122-clusters-of-n-plus-tau-n/README.md#how-the-proof-was-found) records the competing approaches, corrections and contributions on 11 December. An early averaging argument used too wide a pool of primes. The final proof restricts the pool so that enough reciprocal mass remains for the main term. See [the error analysis](PROOF.md#where-the-difficulty-lies).
+
+
+## Lean 4.37.1 verification branch
+
+This branch adapts the [original code](https://github.com/muhuuh/erdos-122-lean/blob/d430f6dfb40aedd67442c6445c6b30bf16000dbe/lean/Proof.lean) for separate checks of the divisor and prime-factor results. Codex prepared the port and its verification tools. The [comparison targets](lean/Statement.lean) use the original definitions of `count` and `Clusters`. The [archived verification record](verification/lean.txt) documents the earlier version. See [the reproduction instructions](VERIFY.md) for the new checks.

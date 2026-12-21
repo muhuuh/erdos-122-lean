@@ -31,7 +31,7 @@ A number made of $K$ distinct primes, each used once, has exactly $2^K$ divisors
 
 One value of $K$ gives at most one start for each destination. The argument uses **many different values of $K$** and counts how often the required factorizations occur. Averaging over choices of prime factors lets us control the total error. A large average guarantees at least one successful choice.
 
-[Follow the divisor argument](PROOF.md#divisor-case) · [See the exact divisor calculation in Lean](lean/Proof.lean#L7006)
+[Follow the divisor argument](PROOF.md#divisor-case) · [See the exact divisor calculation in Lean](https://github.com/muhuuh/erdos-122-lean/blob/d430f6dfb40aedd67442c6445c6b30bf16000dbe/lean/Proof.lean#L7006)
 
 ## Part II. The distinct prime count
 
@@ -39,7 +39,7 @@ Start $j$ places to the left of $u$. If the starting number has $j+1$ distinct p
 
 We assign different primes to the different starts. The Chinese remainder theorem arranges all the required divisibilities at once. A counting argument then finds a choice for which the extra primes never take a step past the end of the interval.
 
-[Follow the prime-factor argument](PROOF.md#prime-factor-case) · [See the result in Lean](lean/Proof.lean#L626)
+[Follow the prime-factor argument](PROOF.md#prime-factor-case) · [See the result in Lean](https://github.com/muhuuh/erdos-122-lean/blob/d430f6dfb40aedd67442c6445c6b30bf16000dbe/lean/Proof.lean#L626)
 
 ## A step you can check by hand
 

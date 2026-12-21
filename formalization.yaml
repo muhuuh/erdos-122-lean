@@ -1,0 +1,96 @@
+version: "v0.4"
+project:
+  name: "Clustering of n + τ(n) and n + ω(n) in wide intervals"
+  description: >-
+    Many different positive integers can land in the same interval when each
+    integer is increased by its number of divisors or its number of distinct
+    prime factors. For either shift, we can make the number of inputs per
+    unit length arbitrarily large while making the interval arbitrarily wide
+    relative to the reference scale at its left endpoint. The scale is
+    (log u)^(log 2) for the divisor count and log log u for the distinct
+    prime factor count. These are two historical existence results associated
+    with Erdős Problem 122. The interval width is chosen as part of the proof.
+  authors: ["Valentin Hornung"]
+  responsible_maintainers: ["Valentin Hornung"]
+  license: Apache-2.0
+classification:
+  arxiv: [math.NT]
+  msc2020: ["11N37", "11A25"]
+sources:
+  - title: "Erdős Problem 122 · Lean proofs of clustering for n + τ(n) and n + ω(n)"
+    authors: ["Valentin Hornung"]
+    id: "https://doi.org/10.5281/zenodo.25455737"
+    relationship: adapts
+    note: >-
+      The archived formalization contains a proof of the conjunction of these two claims.
+      This port exposes each result separately for comparison.
+  - title: "Problems in number theory"
+    authors: ["Paul Erdős"]
+    type: paper
+    id: "https://web.archive.org/web/20231014012811id_/https://www.thebookshelf.auckland.ac.nz/docs/NZJMaths/nzjmaths026/nzjmaths026-02-001.pdf"
+    location: "Problem 2, pp. 155–156"
+    relationship: independently-proves
+    note: >-
+      Erdős reports the existence of unusually crowded intervals. Our precise
+      choice of reference scale for the divisor function and its evaluation
+      at the left endpoint are explained in PROOF.md.
+  - title: "On locally repeated values of certain arithmetic functions, IV"
+    authors: ["Paul Erdős", "Carl Pomerance", "András Sárközy"]
+    type: paper
+    id: "https://math.dartmouth.edu/~carlp/PDF/paper112.pdf"
+    location: "Theorem 1 and pp. 233–236"
+    relationship: adapts
+    note: >-
+      The distinct-prime result follows from Theorem 1. The Lean proof
+      uses a simplified construction and does not formalize Theorem 1 itself.
+  - title: "Erdős Problem 122"
+    id: "https://www.erdosproblems.com/122"
+    relationship: background
+    note: "The universal classification in the catalogue is outside the scope of both proofs."
+related_formalizations:
+  - id: "https://github.com/muhuuh/erdos-122-lean/tree/d430f6dfb40aedd67442c6445c6b30bf16000dbe"
+    relationship: adapts
+    note: "Previous edition with the original Lean 4.33.1 replay and mathematical exposition."
+  - id: "https://github.com/lefttosolve2/open-math-agents/pull/257151"
+    relationship: adapts
+    note: "Original joint proof. The statement and incorporated results are credited in NOTICE and the proof source."
+status:
+  scope: >-
+    Two historical existence theorems only. The interval is open, its left endpoint
+    is a natural number, and positive inputs count separately even at equal outputs.
+    The two placeholders in the challenge specify the targets for Comparator.
+  main_results:
+    - declaration: Erdos122.erdos_122.variants.omega
+      file: lean/Proof.lean
+      comparator_config: comparator.json
+    - declaration: Erdos122.erdos_122.variants.tau
+      file: lean/Proof.lean
+      comparator_config: comparator.json
+automation:
+  methods:
+    - method: agent
+      tool_setup: >-
+        Claude agents wrote the original Lean proofs under the direction of
+        Valentin Hornung using the open-math-agents framework and prior formal work.
+    - method: agent
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Codex prepared the exposition, verification tooling, Lean version migration,
+        separation of the two targets and submission metadata.
+fidelity:
+  divergences: >-
+    The historical report leaves the divisor scale imprecise. The explicit exponent
+    log 2 is a choice. These results permit a different width for each pair of bounds.
+    They do not prove a statement for every preassigned admissible width or resolve
+    the general classification. No claim of historical priority is made.
+review:
+  status: unchecked
+  notes: >-
+    The original conjunction passed the upstream Lean checker. The separate
+    agent review concerned the proposed catalogue statement. Neither check
+    constitutes independent human review of this port.
+acknowledgements: >-
+  The historical target was formalized by SpicyTrading. The proof incorporates
+  formal results by marcusbuffett, JamesSlash and julianibarz, including work
+  based on Jonas Whidden's formalization of Bombieri–Vinogradov. The original
+  attribution and dependency details are preserved in NOTICE and lean/Proof.lean.

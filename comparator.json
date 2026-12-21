@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Statement",
+  "solution_module": "Proof",
+  "theorem_names": [
+    "Erdos122.erdos_122.variants.omega",
+    "Erdos122.erdos_122.variants.tau"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

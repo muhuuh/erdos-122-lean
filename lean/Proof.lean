@@ -1,12 +1,46 @@
-import OMAStatements.S_erdos_122
+module
+
+public import Mathlib
+
+/-!
+# Two historical clustering statements associated with Erdős Problem 122
+
+Adapted from the statement by @SpicyTrading and the joint proof credited in NOTICE.
+These are the two existence results in the 12 December 2026 edition (DOI
+10.5281/zenodo.25455737). Each counts positive starting integers separately.
+The intervals may be chosen after the two bounds are given. This file makes no
+claim about the classification for every prescribed width function.
+-/
+
+@[expose] public section
+
+namespace OMA.S_erdos_122
+
+open Filter
+
+/-- `count f u h`: the number of positive integers `n` with `n + f(n)` in the open interval
+`(u, u + h)`. -/
+noncomputable def count (f : ℕ → ℕ) (u : ℕ) (h : ℝ) : ℕ :=
+  {n : ℕ | 0 < n ∧ (u : ℝ) < ((n + f n : ℕ) : ℝ) ∧ ((n + f n : ℕ) : ℝ) < (u : ℝ) + h}.ncard
+
+/-- The property that [Er97] reports, for `f` measured against a reference size `F` (for `ω`
+its normal order): there are intervals `(u, u + h)`, with `u` arbitrarily large and `h` at least
+any given multiple of `F(u)`, that contain at least any given multiple of `h` of the values
+`n + f(n)`. When `F` is eventually positive this says that, along some sequence of intervals,
+`h / F(u) → ∞` and `#{n : n + f(n) ∈ (u, u + h)} / h → ∞`. -/
+def Clusters (f : ℕ → ℕ) (F : ℕ → ℝ) : Prop :=
+  ∀ A C : ℝ, ∃ᶠ u : ℕ in atTop, ∃ h : ℝ, A * F u ≤ h ∧ C * h ≤ (count f u h : ℝ)
+
+end OMA.S_erdos_122
+
 
 -- Erdős Problem 122 ([Er97] form): proof of main, the ω half and the τ half
 -- Credit: @muhuuh
 
 /-!
-# Erdős Problem 122, [Er97] form: both halves of `main`
+# Erdős Problem 122, [Er97] form: both historical variants
 
-`main` says that the values `n + f(n)` cluster for `f = ω` (measured against `log log n`) and for
+`OMA.solution` says that the values `n + f(n)` cluster for `f = ω` (measured against `log log n`) and for
 `f = τ` (measured against `(log n)^{log 2}`): for all `A, C` there are arbitrarily large `u` and a width
 `h ≥ A·F(u)` such that at least `C·h` positive integers `n` satisfy `u < n + f(n) < u + h`.
 
@@ -52,7 +86,7 @@ theorem two_pow_card_primeFactors_le {n : ℕ} (hn : n ≠ 0) :
   rw [Nat.card_divisors hn]
   calc 2 ^ n.primeFactors.card = ∏ _p ∈ n.primeFactors, 2 := by simp
     _ ≤ ∏ p ∈ n.primeFactors, (n.factorization p + 1) := by
-        apply Finset.prod_le_prod (fun _ _ => by positivity)
+        apply Finset.prod_le_prod
         intro p hp
         have : 0 < n.factorization p :=
           (Nat.prime_of_mem_primeFactors hp).factorization_pos_of_dvd hn
@@ -902,10 +936,8 @@ theorem divisorSigma_pair_inj (Q : Nat) :
   exact Sigma.ext hLevel (heq_of_eq hDivisor)
 
 theorem divisorSigma_pair_mem_product {Q : Nat} (p : Sigma (fun _ : Nat => Nat))
-    (hp : (Finset.sigma (Icc 1 Q) Nat.divisors :
-      Set (Sigma (fun _ : Nat => Nat))) p) :
-    ((Icc 1 Q).product (Icc 1 Q) : Set (Prod Nat Nat))
-      (Prod.mk p.2 (p.1 / p.2)) := by
+    (hp : p ∈ Finset.sigma (Icc 1 Q) Nat.divisors) :
+    Prod.mk p.2 (p.1 / p.2) ∈ (Icc 1 Q).product (Icc 1 Q) := by
   have hData := mem_sigma.mp hp
   have hRange := mem_Icc.mp hData.1
   have hLevelPos := Nat.lt_of_lt_of_le Nat.zero_lt_one hRange.1
@@ -926,10 +958,10 @@ section
 namespace BombieriVinogradov
 
 theorem sum_divisors_le_sum_product (Q : Nat) (h g : Nat -> Nat -> Real)
-    (hBound : forall n d : Nat, (Icc 1 Q : Set Nat) n ->
-      (n.divisors : Set Nat) d -> h n d <= g d (n / d))
-    (hNonneg : forall a b : Nat, (Icc 1 Q : Set Nat) a ->
-      (Icc 1 Q : Set Nat) b -> 0 <= g a b) :
+    (hBound : forall n d : Nat, n ∈ (Icc 1 Q : Finset Nat) ->
+      d ∈ n.divisors -> h n d <= g d (n / d))
+    (hNonneg : forall a b : Nat, a ∈ (Icc 1 Q : Finset Nat) ->
+      b ∈ (Icc 1 Q : Finset Nat) -> 0 <= g a b) :
     Finset.sum (Icc 1 Q) (fun n => Finset.sum n.divisors (h n)) <=
       Finset.sum (Icc 1 Q) (fun a => Finset.sum (Icc 1 Q) (g a)) := by
   calc
@@ -987,10 +1019,9 @@ theorem sum_divisor_card_div_le_sum_one_div_sq (Q : Nat) :
     rw [sum_const, nsmul_eq_mul]
     ring
   have hSubset : forall z : Prod Nat Nat,
-      ((Finset.sigma (Icc 1 Q) Nat.divisors).image
-        (fun p : Sigma (fun _ : Nat => Nat) => Prod.mk p.2 (p.1 / p.2)) :
-          Set (Prod Nat Nat)) z ->
-      ((Icc 1 Q).product (Icc 1 Q) : Set (Prod Nat Nat)) z := by
+      z ∈ (Finset.sigma (Icc 1 Q) Nat.divisors).image
+        (fun p : Sigma (fun _ : Nat => Nat) => Prod.mk p.2 (p.1 / p.2)) ->
+      z ∈ (Icc 1 Q).product (Icc 1 Q) := by
     intro z hz
     have hData := mem_image.mp hz
     rw [<- hData.choose_spec.2]
@@ -1396,7 +1427,7 @@ namespace BombieriVinogradov
 theorem exists_primeFactor_pow_with_log_bound
     {N n x : Nat} (hN : Ne N 0) (hn : n <= x)
     (hBad : Not (Nat.Coprime n N)) (hPrimePow : IsPrimePow n) :
-    exists p k : Nat, And ((N.primeFactors : Set Nat) p)
+    exists p k : Nat, And (p ∈ N.primeFactors)
       (And (0 < k) (And (k <= Nat.log 2 x) (n = p ^ k))) := by
   have hWitness := (isPrimePow_nat_iff_bounded_log n).mp hPrimePow
   let k : Nat := hWitness.choose
@@ -1417,7 +1448,7 @@ theorem exists_primeFactor_pow_with_log_bound
         rw [hPower]
         exact hPowerCoprime
       exact False.elim (hBad hNCoprime)
-  have hpMem : (N.primeFactors : Set Nat) p :=
+  have hpMem : p ∈ N.primeFactors :=
     Nat.mem_primeFactors.mpr (And.intro hPrime (And.intro hDiv hN))
   have hLogMono : Nat.log 2 n <= Nat.log 2 x := Nat.log_mono_right hn
   exact Exists.intro p (Exists.intro k
@@ -1460,15 +1491,15 @@ theorem nonCoprimeMangoldtSum_le_natLog_mul_log
   let s : Finset Nat := (Icc 1 x).filter (fun n => Not (Nat.Coprime n N))
   have hPowerNe : Ne (N ^ Nat.log 2 x) 0 := pow_ne_zero _ hN
   have hCover : forall n : Nat,
-      (s.filter (fun m => Ne (vonMangoldt m) 0) : Set Nat) n ->
-        ((N ^ Nat.log 2 x).divisors : Set Nat) n := by
+      n ∈ s.filter (fun m => Ne (vonMangoldt m) 0) ->
+        n ∈ (N ^ Nat.log 2 x).divisors := by
     intro n hn
     have hNonzeroData :
-        And ((s : Set Nat) n) (Ne (vonMangoldt n) 0) :=
+        And (n ∈ s) (Ne (vonMangoldt n) 0) :=
       (mem_filter (s := s) (a := n)
         (p := fun m : Nat => Ne (vonMangoldt m) 0)).mp hn
     have hBadData :
-        And ((Icc 1 x : Set Nat) n) (Not (Nat.Coprime n N)) :=
+        And (n ∈ (Icc 1 x : Finset Nat)) (Not (Nat.Coprime n N)) :=
       (mem_filter (s := Icc 1 x) (a := n)
         (p := fun m : Nat => Not (Nat.Coprime m N))).mp hNonzeroData.1
     have hnLe : n <= x := (mem_Icc.mp hBadData.1).2
@@ -1649,7 +1680,7 @@ namespace BombieriVinogradov.RealAnalysis
 theorem sum_div_add_error_div_le_sum_div_add_error
     {I : Type} (s : Finset I) (f g : I -> Real) {B t : Real}
     (ht : 0 < t) (hCard : (s.card : Real) + 1 = t)
-    (hfg : forall i : I, (s : Set I) i -> f i <= g i + B) :
+    (hfg : forall i : I, i ∈ s -> f i <= g i + B) :
     Finset.sum s f / t + B / t <= Finset.sum s g / t + B := by
   have hSum := sum_le_sum hfg
   rw [sum_add_distrib, sum_const, nsmul_eq_mul] at hSum
@@ -3957,8 +3988,8 @@ lemma ae {A ε : ℝ} (hA : 0 ≤ A) (a : 0 ≤ ε) (ξ : ℝ) :
     0 ≤ Ĉ A ε ξ := by
   unfold Ĉ ü Ď ď Ę
   have c : 0 ≤ (Icc (0 : ℝ) A⁻¹).indicator (fun _ => A) |ξ| := indicator_nonneg (fun _ _ => hA) _
-  have d : 0 ≤ (Ioc A⁻¹ ε⁻¹).indicator (fun x => x⁻¹) |ξ| := indicator_nonneg (fun x hx => inv_nonneg.2 ((inv_nonneg.2 hA).trans hx.1.le)) _
-  have b : 0 ≤ (Ioi ε⁻¹).indicator (fun x => ε⁻¹ * x ^ (-2 : ℝ)) |ξ| := indicator_nonneg (fun x hx => τ (inv_nonneg.2 a) (rpow_nonneg ((inv_nonneg.2 a).trans hx.le) _)) _
+  have d : 0 ≤ (Ioc A⁻¹ ε⁻¹).indicator (fun x => x⁻¹) |ξ| := indicator_nonneg (s := Ioc A⁻¹ ε⁻¹) (fun x hx => inv_nonneg.2 ((inv_nonneg.2 hA).trans (Set.mem_Ioc.mp hx).1.le)) _
+  have b : 0 ≤ (Ioi ε⁻¹).indicator (fun x => ε⁻¹ * x ^ (-2 : ℝ)) |ξ| := indicator_nonneg (s := Ioi ε⁻¹) (fun x hx => τ (inv_nonneg.2 a) (rpow_nonneg ((inv_nonneg.2 a).trans (Set.mem_Ioi.mp hx).le) _)) _
   simp only [Pi.add_apply]; linarith
 
 lemma ĕ {A ε L : ℝ} (a : 0 < ε) (hL : 0 ≤ L)
@@ -8569,7 +8600,18 @@ theorem tau_of_pieces (hB : H3_BVavg) (hE : H4_ESym) (hG : GlueDesign) (hP : Glu
 end WE14Tau
 
 
-theorem OMA.solution : type_of% @OMA.S_erdos_122.main :=
+theorem OMA.solution :
+    OMA.S_erdos_122.Clusters (fun n : ℕ => n.primeFactors.card) (fun n : ℕ => Real.log (Real.log n)) ∧
+    OMA.S_erdos_122.Clusters (fun n : ℕ => n.divisors.card) (fun n : ℕ => Real.log n ^ Real.log 2) :=
   ⟨E122Omega.omega_half,
     WE14Tau.tau_of_pieces (WE14Tau.h3_of t4_holds t5_holds) E122H4.H4_ESym_holds
       WE14Tau.glue_design WE14Tau.glueParams_holds⟩
+
+
+/-- Clustering for the number of distinct prime factors at the log-log scale. -/
+theorem Erdos122.erdos_122.variants.omega :
+    OMA.S_erdos_122.Clusters (fun n : ℕ => n.primeFactors.card) (fun n : ℕ => Real.log (Real.log n)) := OMA.solution.1
+
+/-- Clustering for the divisor function at the scale $(\log u)^{\log 2}$. -/
+theorem Erdos122.erdos_122.variants.tau :
+    OMA.S_erdos_122.Clusters (fun n : ℕ => n.divisors.card) (fun n : ℕ => Real.log n ^ Real.log 2) := OMA.solution.2

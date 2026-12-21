@@ -1,7 +1,10 @@
 Erdős Problem 122, two historical clustering results
 https://github.com/muhuuh/erdos-122-lean
 
-The two Lean files have been copied without modification from
+This branch adapts the two original files to Lean 4.37.1 and splits the
+conjunction into two named results for Comparator. The original source is
+preserved at https://github.com/muhuuh/erdos-122-lean/tree/d430f6dfb40aedd67442c6445c6b30bf16000dbe
+and comes from
 https://github.com/lefttosolve2/open-math-agents
 at revision 0d8aa42f6d1145160bc1ae45e5ca89409fd34f2f.
 Left to Solve (https://lefttosolve.com)
