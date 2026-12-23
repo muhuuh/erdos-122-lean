@@ -1,5 +1,7 @@
 # Erdős Problem 122 · How divisor counts make numbers cluster
 
+[![Lean check](https://github.com/muhuuh/erdos-122-lean/actions/workflows/lean.yml/badge.svg)](https://github.com/muhuuh/erdos-122-lean/actions/workflows/lean.yml)
+
 Start at **300** and add the number of its divisors. You reach **318**. Start at 306, 310 or 314 and follow the same rule. You land on 318 every time. Now count distinct prime factors instead. Three other starting numbers reach the very same spot.
 
 How crowded can an interval get? **For either rule, the number of inputs landing in a suitable interval can exceed its width by any factor you choose.** This remains true arbitrarily far along the number line, even when we require the interval to be wide compared with the scale of the step.

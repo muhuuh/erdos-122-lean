@@ -7,7 +7,7 @@
 | Goal | Start here |
 |---|---|
 | Inspect the target | [Definition and both cases](lean/Statement.lean#L129-L150) · [Final proof](lean/Proof.lean#L8572-L8575) |
-| Check the recorded results | [Local run](verification/lean.txt) · [Original CI](https://github.com/lefttosolve2/open-math-agents/actions/runs/48806458050/job/150058040400) |
+| Check the recorded results | [Automatic check on GitHub](https://github.com/muhuuh/erdos-122-lean/actions/workflows/lean.yml) · [Local run](verification/lean.txt) · [Original CI](https://github.com/lefttosolve2/open-math-agents/actions/runs/48806458050/job/150058040400) |
 | Rebuild the two bundled files | [Standalone instructions](#run-the-bundled-check) |
 | Reproduce the upstream submission | [Original checker](#run-the-upstream-checker) |
 
@@ -33,7 +33,9 @@ The script checks the hashes, compiles a fresh copy of the statement and then co
 
 **Why is there a `sorry` in the statement file?** The upstream framework separates the target from its solution. The guard checks the type of the target. An appeal to the placeholder as a proof would introduce `sorryAx`. The script rejects that and every other unexpected axiom.
 
-**Scope of the replay.** On 20 December 2026 the bundled check passed on Windows with a fresh checkout of the two source files, a new compilation directory and a previously built Mathlib cache. The check took 434 seconds. This run did not test a cold installation of Mathlib or a separate external kernel. The upstream run used a different verification script.
+**Scope of the replay.** On 20 December 2026 the bundled check passed on Windows with a fresh checkout of the two source files, a new compilation directory and a previously built Mathlib cache. The check took 434 seconds. The upstream run used a different verification script.
+
+**Automatic check.** On 23 December 2026 the same script passed on a new Linux machine at GitHub, with a fresh download of Mathlib and its prebuilt cache. It took 93 seconds. [Run](https://github.com/muhuuh/erdos-122-lean/actions/runs/51344157392). GitHub repeats the check whenever the Lean files, the script or the pinned Lean version change. We have not run a separate external kernel.
 
 ## Upstream record
 
