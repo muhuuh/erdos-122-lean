@@ -19,7 +19,7 @@ The original directory and the first commit in this repository share Git tree `7
 
 ## What can be credited to this work?
 
-**Divisors.** [The source](PROOF.md#sources-and-credits) reports the assertion for the divisor count. The argument here establishes an explicit version with reference size $(\log u)^{\log 2}$. We have not identified an earlier published proof of that precise formulation. That leaves open the possibility of prior published or unpublished work.
+**Divisors.** [The source](PROOF.md#sources-and-credits) reports the assertion for the divisor count. The argument here establishes an explicit version with reference size $(\log u)^{\log 2}$. This is the first published proof of it that we know of. We searched the web, arXiv, Zenodo and GitHub, last on 25 December 2026. Of one of Erdős’s two 1997 articles we could find only the catalogue entry, and no specialist has reviewed the claim to be first.
 
 **Distinct prime factors.** The conclusion already follows from the 1997 joint paper. Our formal proof implements a simplified construction. The [mathematical note](PROOF.md#what-the-proofs-add) also explains the short deduction from their theorem.
 

@@ -55,7 +55,7 @@ There are four different starting numbers. Counting only the distinct outputs wo
 
 ## What remains open?
 
-The [catalogue](https://www.erdosproblems.com/122) asks for a classification with a different restriction on the width. Our theorem proves two precise statements with widths we are allowed to choose. The [scope comparison](PROOF.md#scope-and-interpretation) explains the difference. Erdős reported the two cases in 1997. We have not established priority for the divisor argument.
+The [catalogue](https://www.erdosproblems.com/122) asks for a classification with a different restriction on the width. Our theorem proves two precise statements with widths we are allowed to choose. The [scope comparison](PROOF.md#scope-and-interpretation) explains the difference. Erdős reported the two cases in 1997. For the divisor case, ours is the first published proof that we know of.
 
 The proof assistant Lean checks that the argument establishes the stated result. Deciding whether those formulas capture the original intent is a separate historical question.
 

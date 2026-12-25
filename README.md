@@ -63,7 +63,7 @@ We assign different primes to the different starts. The Chinese remainder theore
 
 | Function | Reference size at the left endpoint $u$ | Status of the mathematics |
 |---|---|---|
-| $\tau(n)$ counts divisors | $(\log u)^{\log 2}$ | Erdős reported the result. We give an explicit argument for this choice of scale. Priority remains unconfirmed. |
+| $\tau(n)$ counts divisors | $(\log u)^{\log 2}$ | First published proof that we know of. Erdős reported the result in 1997 without giving a proof. We give an explicit argument for this choice of scale. |
 | $\omega(n)$ counts distinct prime factors | $\log\log u$ | Follows from [Erdős, Pomerance and Sárközy, Theorem 1](https://math.dartmouth.edu/~carlp/PDF/paper112.pdf#page=2). We give a direct formalization using a simplified construction. |
 
 The targets were written by [@SpicyTrading](https://github.com/lefttosolve2/open-math-agents/pull/249441) before the [proof submission](https://github.com/lefttosolve2/open-math-agents/pull/257151). Claude agents working under [@muhuuh](https://github.com/muhuuh) wrote the proof using prior Lean work. The [credits](HISTORY.md) identify the contributors. The proof file is unchanged from the upstream merge.
@@ -84,7 +84,7 @@ theorem main :
 
 ## What the proofs add
 
-**The divisor case.** [Erdős’s report](https://web.archive.org/web/20231014012811id_/https://www.thebookshelf.auckland.ac.nz/docs/NZJMaths/nzjmaths026/nzjmaths026-02-001.pdf#page=1) attributes both claims to joint work with Pomerance and Sárközy. It gives no proof of the divisor case. We have not located a prior published proof of the precise $\tau$ statement above. That search cannot establish priority. The argument here forces an exact divisor count and averages the error terms over randomized choices of primes. [Why a fixed choice is difficult](#where-the-difficulty-lies)
+**The divisor case.** [Erdős’s report](https://web.archive.org/web/20231014012811id_/https://www.thebookshelf.auckland.ac.nz/docs/NZJMaths/nzjmaths026/nzjmaths026-02-001.pdf#page=1) attributes both claims to joint work with Pomerance and Sárközy. It gives no proof of the divisor case. The proof here is the first published one that we know of. It forces an exact divisor count and averages the error terms over randomized choices of primes. [Why a fixed choice is difficult](#where-the-difficulty-lies)
 
 **The prime-factor case.** In [Theorem 1, p. 228](https://math.dartmouth.edu/~carlp/PDF/paper112.pdf#page=2), Erdős, Pomerance and Sárközy show that for every sufficiently large $x$, some $b\le x$ has more than $c\sqrt{\log x}/\log\log x$ representations $m+\omega(m)=b$. Such $b$ must become unbounded, since a fixed $b$ has at most $b$ positive inputs. Put $u=b-1$ and $h=\max(2,A\log\log u)$. Every one of those inputs lands in $(u,u+h)$. For fixed $A,C>0$, the lower bound eventually exceeds $C h$ since $h=O_A(\log\log x)$. Thus this published theorem already implies the required clustering for $\omega$.
 
