@@ -1,12 +1,12 @@
 cff-version: 1.2.0
-message: "Please cite the proofs published on 12 December 2026. The illustrated edition of 20 December contains the same Lean sources. See HISTORY.md."
+message: "Please cite the proofs first published on 11 December 2026. The illustrated edition of 20 December contains the same Lean sources. See HISTORY.md."
 title: "Erdős Problem 122 · Lean proofs of clustering for n + τ(n) and n + ω(n)"
 type: software
 authors:
   - family-names: "Hornung"
     given-names: "Valentin"
     website: "https://github.com/muhuuh"
-date-released: "2026-12-12"
+date-released: "2026-12-11"
 version: "1.0.0"
 doi: "10.5281/zenodo.25455737"
 repository-code: "https://github.com/muhuuh/erdos-122-lean"
